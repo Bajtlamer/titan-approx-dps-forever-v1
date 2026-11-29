@@ -73,4 +73,31 @@ local registered
 local fake={TooltipDataProcessor={AddTooltipPostCall=function(kind,fn)registered={kind=kind,fn=fn}end},Enum={TooltipDataType={Item=3}},GameTooltip={},ItemRefTooltip={}}
 assert(ns.TooltipHook.Attach(fake) and registered and registered.kind==3)
 assert(ns.TooltipHook.Attach({})==false)
+-- a recipe tooltip is never compared: not the recipe, not the crafted item shown inside it
+do
+ local H=ns.TooltipHook
+ local classes={[7001]=9,[7002]=4}
+ local rapi={C_Item={GetItemInfoInstant=function(v)local id=type(v)=='number' and v or tonumber(tostring(v):match('item:(%d+)'));return id,nil,nil,'INVTYPE_CHEST',nil,classes[id],0 end}}
+ local recipe='|cffffffff|Hitem:7001::::::::|h[Pattern: Murloc Scale Breastplate]|h|r'
+ local crafted='|cff1eff00|Hitem:7002::::::::|h[Murloc Scale Breastplate]|h|r'
+ local title='Pattern: Murloc Scale Breastplate'
+ rapi.RecipeTipTextLeft1={GetText=function()return title end}
+ local tip={GetName=function()return 'RecipeTip' end,GetItem=function()return 'x',recipe end}
+ assert(not H.IsOwnItem(tip,recipe,rapi,{id=7001}),'recipe link')
+ assert(not H.IsOwnItem(tip,crafted,rapi,{id=7002}),'crafted item inside a recipe')
+ tip.GetItem=function()return 'x',crafted end
+ assert(not H.IsOwnItem(tip,crafted,rapi,{id=7002}),'crafted item under a recipe title')
+ title='Murloc Scale Breastplate'
+ assert(H.IsOwnItem(tip,crafted,rapi,{id=7002}),'the item itself')
+ assert(H.IsOwnItem({},crafted,rapi,nil),'tooltip without name or item')
+ -- the attached post call skips the recipe and still renders the item itself
+ local calls,post=0
+ local orig=H.Render;H.Render=function()calls=calls+1 end
+ local gt={GetName=function()return 'RecipeTip' end,GetItem=function()return 'x',recipe end}
+ local fapi={TooltipDataProcessor={AddTooltipPostCall=function(_,fn)post=fn end},Enum={TooltipDataType={Item=0}},GameTooltip=gt,C_Item=rapi.C_Item,RecipeTipTextLeft1=rapi.RecipeTipTextLeft1}
+ assert(H.Attach(fapi))
+ title='Pattern: Murloc Scale Breastplate';post(gt,{hyperlink=crafted,id=7002});assert(calls==0,'skipped in a recipe tooltip')
+ title='Murloc Scale Breastplate';gt.GetItem=function()return 'x',crafted end;post(gt,{hyperlink=crafted,id=7002});assert(calls==1,'item tooltip rendered')
+ H.Render=orig
+end
 print('PASS item tooltip comparison: DPS delta, stats, rough estimate, guards, optional attachment')

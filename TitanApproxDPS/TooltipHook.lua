@@ -239,6 +239,29 @@ function H.RenderGear(tip,link,api,store)
  return true
 end
 
+-- A recipe tooltip (Pattern, Plans, Schematic) shows the item it teaches and the client runs the item
+-- post call for that item too. Only the item the tooltip is about is compared: never a recipe, and
+-- never an item whose name is not the tooltip's first line (the crafted item inside a recipe).
+local RECIPE_CLASS=9
+local function classOf(api,link)
+ local info=api.C_Item and api.C_Item.GetItemInfoInstant
+ if type(info)~='function' or link==nil then return nil end
+ local ok,_,_,_,_,_,classID=pcall(info,link)
+ return ok and classID or nil
+end
+function H.IsOwnItem(tip,link,api,data)
+ if classOf(api,link)==RECIPE_CLASS or (data and classOf(api,data.id)==RECIPE_CLASS) then return false end
+ if tip.GetItem then
+  local ok,_,own=pcall(tip.GetItem,tip)
+  if ok and type(own)=='string' and classOf(api,own)==RECIPE_CLASS then return false end
+ end
+ local first=tip.GetName and api[(tip:GetName() or '')..'TextLeft1']
+ local title=first and first.GetText and first:GetText()
+ local name=type(link)=='string' and link:match('|h%[(.-)%]|h')
+ if type(title)=='string' and name and title~=name then return false end
+ return true
+end
+
 function H.Attach(api)
  api=api or _G
  local processor=api.TooltipDataProcessor
@@ -247,6 +270,7 @@ function H.Attach(api)
   if tip~=api.GameTooltip and tip~=api.ItemRefTooltip then return end
   local link=data and data.hyperlink
   if not link and tip.GetItem then local _,l=tip:GetItem();link=l end
+  if not H.IsOwnItem(tip,link,api,data) then return end
   H.Render(tip,link,api,ns.store)
  end)
  return true
