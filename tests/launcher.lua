@@ -93,3 +93,24 @@ buttons={};ns.Summary.Menu({});assert(menuHas('Show minimap launcher'),'minimap 
 -- Older clients expose the global IsAddOnLoaded instead of C_AddOns.
 assert(ns.Titan.Detect({IsAddOnLoaded=function(n)return n=='Titan'end})==true and ns.Titan.Detect({})==false)
 print('PASS Titan Panel optional: autodetected plugin, minimap launcher always available without it')
+
+-- Dual wield: the pair group carries the swings; neither hand is credited alone.
+local DAGGER='|cff1eff00|Hitem:31:0|h[Cross Dagger]|h|r'
+C_Item={GetItemInfoInstant=function(id)return id,nil,nil,'INVTYPE_WEAPON',nil,2 end}
+worn={[16]={30,AXE},[17]={31,DAGGER},[18]={20,BOW}}
+local rogue=ns.Storage.Open({},'r');ns.store=rogue;local rc=rogue:Character();rc.class='ROGUE'
+local DW='16:30:0;17:31:0;18:20:0';rc.profiles[DW]=AXE..' / '..DAGGER..' / '..BOW
+rogue:UpsertContribution({receiptID='dw',profile=DW,mode='pve',damage=500,seconds=20,spells={
+ {spellID=6603,origin='player',damage={value=300}},{spellID=11294,origin='player',damage={value=200}}}})
+rogue.saved.settings.mode='all'
+local dw=ns.Summary.WornGroups('all')
+assert(#dw==4 and dw[3].profile=='pair:16:30:0:17:31:0' and dw[3].damage==300 and dw[3].autoDamage==300,'pair group after the off hand')
+assert(dw[1].slot==16 and dw[1].autoDamage==0 and dw[1].abilityDamage==200,'main hand keeps only its abilities')
+assert(dw[2].slot==17 and dw[2].empty,'off hand is never credited on its own')
+lines={};ns.Summary.Render(tip);text=table.concat(lines,'\n')
+assert(text:find('Both hands: '..AXE..' + '..DAGGER,1,true),'pair heading shown')
+assert(text:find('see Both hands below',1,true) and text:find('listed under Both hands',1,true),'hand rows point to the pair')
+rogue:Character().records=nil;rogue:Character().recordsBackfilled=1;rogue:BackfillRecords()
+assert(rogue:Character().records.weapons['pair:16:30:0:17:31:0'].fightDamage.value==300 and rogue:Character().recordsBackfilled==2,'records backfilled for the pair')
+C_Item=nil
+print('PASS dual wield: swings shown for the weapon pair, no split invented, records backfilled')

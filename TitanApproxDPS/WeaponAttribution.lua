@@ -67,7 +67,12 @@ function A.Split(row,character,api)
   if kind=='melee' then
    local main,off=slots[16],slots[17]
    -- Missing historical actor evidence can include pet swings. Never assign those to a weapon.
-   if origin=='player' and character.class and character.class~='DRUID' and main and main.id and main.weapon~=false and off and (off.empty or off.nonweapon) then return main end
+   if origin=='player' and character.class and character.class~='DRUID' and main and main.id and main.weapon~=false and not main.nonweapon and off then
+    if off.empty or off.nonweapon then return main end
+    -- Dual wield: native totals do not say which hand swung, so the swings belong to
+    -- the weapon pair as a whole. Neither hand is credited on its own.
+    if off.id and off.weapon==true then return {pair=true,key='pair:16:'..main.variant..':17:'..off.variant,name=main.name..' + '..off.name} end
+   end
    return nil,'ambiguous_melee'
   end
   return nil,'unclassified'
@@ -75,9 +80,10 @@ function A.Split(row,character,api)
  local names={unclassified='Your spells: weapon not identified',ambiguous_melee='Your melee: hand or source not recorded',summon='Your pet / summon: separate damage',spell='Your abilities: no specific weapon',form='Your form abilities: separate damage',shield='Your shield abilities: separate damage',missing_weapon='Your abilities: required weapon not recorded'}
  local function add(id,damage,timed,origin)
   if damage==0 then return end -- Empty origin buckets are not attacks or report groups.
-  local item,category=target(id,origin);local key=item and ('slot:'..item.slot..':'..item.variant) or category
+  local item,category=target(id,origin);local key=item and (item.key or ('slot:'..item.slot..':'..item.variant)) or category
+  if item and item.pair then category='dual_wield' end
   local p=parts[key]
-  if not p then p={profile=key,slot=item and item.slot,category=category,name=item and (labels[item.slot]..': '..item.name) or names[category],damage=0,timedDamage=0,autoDamage=0,abilityDamage=0,spells={},overlap=overlap};parts[key]=p end
+  if not p then p={profile=key,slot=item and item.slot,category=category,name=item and (item.pair and ('Both hands: '..item.name) or (labels[item.slot]..': '..item.name)) or names[category],damage=0,timedDamage=0,autoDamage=0,abilityDamage=0,spells={},overlap=overlap};parts[key]=p end
   p.damage=p.damage+damage;p.timedDamage=p.timedDamage+timed
   if autoKind(id,api)then p.autoDamage=p.autoDamage+damage else p.abilityDamage=p.abilityDamage+damage end
   if id>0 then local s=p.spells[id] or {damage=0};p.spells[id]=s;s.damage=s.damage+damage end

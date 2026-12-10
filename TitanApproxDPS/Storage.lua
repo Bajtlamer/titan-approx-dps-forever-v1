@@ -81,11 +81,12 @@ function S:ObserveRecords(receipt)
  local ok,parts=pcall(ns.WeaponAttribution.Split,S.RowFor(receipt),c,_G)
  ns.Records.Observe(c,receipt,ok and parts or {})
 end
--- One-time pass over retained receipts so existing history yields records.
+-- One-time pass over retained receipts so existing history yields records. Version 2
+-- reruns it once for dual-wield pair groups; records only ever rise, so a rerun is safe.
 function S:BackfillRecords()
  local c=self:Character()
- if not c or c.recordsBackfilled==1 or not ns.Records then return end
+ if not c or (c.recordsBackfilled or 0)>=2 or not ns.Records then return end
  for _,id in ipairs(c.order)do local receipt=c.receipts[id];if receipt then self:ObserveRecords(receipt)end end
  c.records=c.records or {character={},weapons={}}
- c.recordsBackfilled=1
+ c.recordsBackfilled=2
 end

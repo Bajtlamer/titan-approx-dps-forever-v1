@@ -5,7 +5,7 @@ Candidate 0.1.5-alpha covers all nine Forever classes through 33 exact-ID abilit
 ## Classification contract
 
 - Weapon rules require the recorded class, explicit player origin, and a saved item in the requested slot that is not known to be a nonweapon.
-- Main-hand abilities can be assigned during dual wield if the ability itself proves the hand. Ordinary melee auto swings still cannot be divided between hands from native spell totals. No off-hand damage is invented.
+- Main-hand abilities can be assigned during dual wield if the ability itself proves the hand. Ordinary melee auto swings still cannot be divided between hands from native spell totals. Since 0.1.23, player-origin swings with two proven weapons equipped belong to the weapon pair (group `pair:16:<main>:17:<off>`, shown as Both hands); swings without player evidence, or with an off-hand item not proven to be a weapon, stay in the unassigned melee group. No off-hand damage is invented.
 - A missing requested item produces the required-weapon-not-recorded group. A staff or shield being equipped never redirects an unsupported spell to it.
 - No-specific-weapon abilities have no weapon-hit damage component in the referenced implementation. Their output can still depend on equipment stats and buffs; these totals do not isolate a weapon's causal effect.
 - Druid form attacks remain separate from held weapon attacks. Shield attacks remain separate from weapon reports. Pet/summon markers override every class rule. Unknown actor origins do not gain class-rule certainty.

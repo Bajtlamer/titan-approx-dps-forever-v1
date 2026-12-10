@@ -41,7 +41,10 @@ for _,v in ipairs(cases)do
  end
 end
 local classes=0;for _ in pairs(seen)do classes=classes+1 end;assert(classes==9)
-g=report('ROGUE',6603);assert(g.category=='ambiguous_melee','dual-wield auto swings split without evidence')
+g=report('ROGUE',6603);assert(not g.slot and g.category=='dual_wield' and g.profile=='pair:16:10:0:17:11:0' and g.autoDamage==30 and g.kind=='melee','dual-wield auto swings belong to the weapon pair, not one hand')
+assert(g.name=='Both hands: Item 10 + Item 11','pair group name')
+g=report('ROGUE',6603,'unknown');assert(g.category=='ambiguous_melee','swings without player evidence stay unassigned')
+g=report('ROGUE',6603,'player',nil,{});assert(g.category=='ambiguous_melee','off hand not proven a weapon stays unassigned')
 g=report('DRUID',6603);assert(g.category=='ambiguous_melee','Druid form ambiguity credited to held item')
 g=report('MAGE',900001);assert(g.category=='unclassified','unlisted spell guessed')
 -- A wand/ranged auto recognised by the native predicate works for caster classes as well.

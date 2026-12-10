@@ -1,7 +1,7 @@
 local _,ns=...
 -- Damage categories shown separately everywhere: melee, ranged, spell, pet, other.
 local C={};ns.Categories=C
-local byCategory={summon='pet',form='melee',shield='melee',ambiguous_melee='melee',spell='spell'}
+local byCategory={summon='pet',form='melee',shield='melee',ambiguous_melee='melee',dual_wield='melee',spell='spell'}
 local labels={melee='Melee',ranged='Ranged',spell='Spells',pet='Pet',other='Other'}
 C.Order={'melee','ranged','spell','pet','other'}
 -- part is a WeaponAttribution.Split group: either a weapon slot or a named category.

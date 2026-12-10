@@ -12,7 +12,7 @@ assert(groups[16].name:find('Staff',1,true) and not groups[16].name:find('Bow',1
 record('2',20,{{spellID=1978,damage={value=20}}})
 report=ns.Reports.Build(db,'all',api);for _,g in ipairs(report.groups)do if g.slot==18 then assert(g.seconds==20 and g.dps==2.5,'inactive eligible fight missing from denominator')end end
 local dual='16:10:0;17:11:0;18:empty';c.profiles[dual]='Daggers';record('3',40,{{spellID=6603,origin='player',damage={value=40}}},dual)
-report=ns.Reports.Build(db,'all',api);local unresolved=false;for _,g in ipairs(report.groups)do if g.category=='ambiguous_melee' then assert(g.damage==40);unresolved=true end end;assert(unresolved)
+report=ns.Reports.Build(db,'all',api);local paired=false;for _,g in ipairs(report.groups)do assert(not(g.slot==17),'off hand credited alone');if g.category=='dual_wield' then assert(g.damage==40 and g.profile=='pair:16:10:0:17:11:0' and not g.slot);paired=true end end;assert(paired,'dual-wield swings belong to the pair')
 local shield='16:10:0;17:30:0;18:empty';record('4',10,{{spellID=6603,origin='player',damage={value=10}}},shield)
 report=ns.Reports.Build(db,'all',api);for _,g in ipairs(report.groups)do assert(g.slot~=17);if g.slot==16 then assert(g.damage==40)end end
 local before=c.totalDamage;ns.Reports.SetHidden(db,'slot:18:20:0',true);report=ns.Reports.Build(db,'all',api);for _,g in ipairs(report.groups)do assert(g.slot~=18)end;assert(c.totalDamage==before)

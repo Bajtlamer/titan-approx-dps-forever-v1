@@ -43,7 +43,7 @@ local expected=ns.Json.Encode(rec(source))
 local c=source:Character();c.records=nil;c.recordsBackfilled=nil
 source:BackfillRecords();assert(ns.Json.Encode(rec(source))==expected,'backfill mismatch')
 source:BackfillRecords();assert(ns.Json.Encode(rec(source))==expected,'backfill not idempotent')
-assert(source:Character().recordsBackfilled==1)
+assert(source:Character().recordsBackfilled==2)
 
 -- merge is field-wise max
 local merged=ns.Records.Merge({character={fightDamage={value=5}},weapons={}},{character={fightDamage={value=9},fightDPS={value=2}},weapons={}})

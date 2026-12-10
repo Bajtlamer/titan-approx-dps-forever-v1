@@ -46,6 +46,11 @@ function T.Worn(api)
  local out={}
  for _,slot in ipairs({16,17,18})do local s=slots[slot]
   if s and s.id and not s.nonweapon then out[#out+1]={profile='slot:'..slot..':'..s.variant,slot=slot,name=SLOT_LABELS[slot]..': '..s.name}end
+  -- Dual wield: auto-attack swings are recorded for the pair (see WeaponAttribution).
+  local main,off=slots[16],slots[17]
+  if slot==17 and main and main.id and not main.nonweapon and off and off.id and off.weapon==true then
+   out[#out+1]={profile='pair:16:'..main.variant..':17:'..off.variant,pair=true,category='dual_wield',name='Both hands: '..main.name..' + '..off.name}
+  end
  end
  return out
 end
@@ -57,7 +62,7 @@ function T.WornGroups(mode,api)
  local byProfile={};for _,g in ipairs(report.groups)do byProfile[g.profile]=g end
  local out={}
  for _,w in ipairs(T.Worn(api))do
-  out[#out+1]=byProfile[w.profile] or {profile=w.profile,name=w.name,slot=w.slot,kind=ns.Categories.Of(w),empty=true,damage=0,lifetimeDamage=0,autoDamage=0,abilityDamage=0,unattributed=0,spells={}}
+  out[#out+1]=byProfile[w.profile] or {profile=w.profile,name=w.name,slot=w.slot,pair=w.pair,kind=ns.Categories.Of(w),empty=true,damage=0,lifetimeDamage=0,autoDamage=0,abilityDamage=0,unattributed=0,spells={}}
  end
  return out,report
 end
@@ -70,12 +75,14 @@ function T.Render(tip)
  if best then row(tip,'Best fight (protected)',metric(number(best.value),colors.record))end
  hint(tip,'Scope: '..scopeName(mode)..' | Equipped weapons only')
  if report.preservedDamage>0 then hint(tip,'Includes '..number(report.preservedDamage)..' protected damage from earlier history.')end
+ local pairShown=false;for _,g in ipairs(groups)do if g.profile:find('^pair:')then pairShown=true end end
  for _,g in ipairs(groups)do
   separator(tip)
   local kind=g.kind or 'other'
   local rr,rg,rb=1,1,1
   tip:AddDoubleLine(g.name,colored(ns.Categories and ns.Categories.Label(kind) or kind,colors.kind[kind] or colors.kind.other),rr,rg,rb,1,1,1);S.Style(tip,'title','hint')
-  if g.empty then hint(tip,'No recorded fights with this weapon in this scope yet.')else
+  local isPair=g.profile:find('^pair:')~=nil
+  if g.empty then hint(tip,(g.slot==17 and pairShown) and 'Dual-wield swings cannot be split by hand: see Both hands below.' or isPair and 'No recorded dual-wield swings with this pair in this scope yet.' or 'No recorded fights with this weapon in this scope yet.')else
   local st=g.stats and g.stats.period
   if st and st.n>0 then
    local value=metric(string.format('%.1f',st.typical),colors.dps)
@@ -97,6 +104,7 @@ function T.Render(tip)
   row(tip,g.slot and 'Weapon lifetime' or 'Lifetime damage in this category',metric(number(g.lifetimeDamage),colors.lifetime))
   if g.lifetimeDamage~=g.damage then row(tip,'Report period damage',metric(number(g.damage),colors.damage))end
   row(tip,'Auto-attacks / abilities',pair(number(g.autoDamage),colors.damage,number(g.abilityDamage),colors.ability))
+  if g.slot==16 and pairShown and g.autoDamage==0 then hint(tip,'Dual-wield swings are listed under Both hands.')end
   for i,spell in ipairs(g.spells)do
    if i>MAX_SPELLS then break end
    local share=spell.percent and string.format('%.1f%%',spell.percent) or 'Unavailable'
