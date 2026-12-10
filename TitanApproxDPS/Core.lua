@@ -8,11 +8,11 @@ local function available()
 end
 function ns.Rebaseline()
  ns.recorder=ns.Sessions.New(ns.store,ns.Meter.New(_G,ns.capabilities),ns.Equipment.New(_G),GetTime)
- ns.recorder:Baseline(available());ns.recorder.changed=function()ns.Titan.Refresh();ns.Window.Refresh()end
+ ns.recorder:Baseline(available());ns.recorder.changed=function()ns.Summary.Refresh();ns.Window.Refresh()end
 end
 function ns.ResetWeaponReports()
  if InCombatLockdown()then ns.Print('Finish combat before starting fresh weapon reports.');return end
- ns.store:ResetReports(time and time() or nil);ns.Rebaseline();ns.Titan.Refresh();ns.Window.Refresh()
+ ns.store:ResetReports(time and time() or nil);ns.Rebaseline();ns.Summary.Refresh();ns.Window.Refresh()
  ns.Print('Fresh weapon reports started. Character and weapon lifetime records preserved.')
 end
 local function initialize()
@@ -28,9 +28,9 @@ local function initialize()
   if cmd=='pause' or cmd=='resume' then ns.recorder:Pause(cmd=='pause');if cmd=='resume' then ns.recorder:Baseline(available())end;ns.Print(cmd)
   elseif cmd=='export' or cmd=='import' then ns.TransferView.Show(cmd=='import')
   elseif cmd=='method' then if InCombatLockdown()then ns.Print('Choose methods outside combat.');return end;local m=ns.Methods.New(ns.store);local ok,ref=pcall(m.Define,m,arg,'');if ok then m:Select(ref);ns.Print('Next fight method: '..arg)else ns.Print(ref)end
-  elseif cmd=='minimap' then local s=ns.store.saved.settings;s.minimap=not s.minimap;ns.Minimap.button:SetShown(s.minimap)
+  elseif cmd=='minimap' then if not ns.Minimap.Toggle()then ns.Print('Titan Panel not loaded: the minimap launcher stays visible.')end
   elseif cmd=='window' or cmd=='compare' or cmd=='status' then ns.Window.Show(cmd=='status' and 'Data' or cmd=='compare' and 'Compare' or 'Overview')
-  else ns.Titan.Show(ns.Minimap.button)end
+  else ns.Summary.Show(ns.Minimap.button)end
  end
 end
 for _,event in ipairs({'PLAYER_LOGIN','PLAYER_REGEN_DISABLED','PLAYER_REGEN_ENABLED','PLAYER_EQUIPMENT_CHANGED','PLAYER_TARGET_CHANGED','GET_ITEM_INFO_RECEIVED','ITEM_DATA_LOAD_RESULT','DAMAGE_METER_COMBAT_SESSION_UPDATED','DAMAGE_METER_CURRENT_SESSION_UPDATED','DAMAGE_METER_RESET'})do pcall(events.RegisterEvent,events,event)end
@@ -43,5 +43,5 @@ local function schedule()
 end
 events:SetScript('OnEvent',function(_,event,...)
  if event=='PLAYER_LOGIN' then initialize();return end
- if ns.recorder then if event=='GET_ITEM_INFO_RECEIVED' or event=='ITEM_DATA_LOAD_RESULT' then ns.Titan.Refresh();return end;ns.recorder:Handle(event,...);if event=='PLAYER_REGEN_ENABLED' or event=='DAMAGE_METER_COMBAT_SESSION_UPDATED' then schedule()end end
+ if ns.recorder then if event=='GET_ITEM_INFO_RECEIVED' or event=='ITEM_DATA_LOAD_RESULT' then ns.Summary.Refresh();return end;ns.recorder:Handle(event,...);if event=='PLAYER_EQUIPMENT_CHANGED' then ns.Summary.Refresh()end;if event=='PLAYER_REGEN_ENABLED' or event=='DAMAGE_METER_COMBAT_SESSION_UPDATED' then schedule()end end
 end)

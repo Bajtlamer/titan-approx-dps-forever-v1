@@ -2,7 +2,7 @@
 
 Current version `0.1.19` for World of Warcraft Forever, interface `16001`.
 
-Analyzes completed native damage-meter sessions. No live DPS display or combat-log event registration. Optional Titan integration; the minimap launcher and results window work independently.
+Analyzes completed native damage-meter sessions. No live DPS display or combat-log event registration. Titan Panel is optional: when it is loaded, the addon registers itself as a Titan plugin automatically. Without Titan the minimap launcher is always shown, and the results window works the same way.
 
 ## Candidate behavior
 
@@ -10,8 +10,8 @@ Since 0.1.9: protected best-fight records, converging per-weapon statistics (typ
 
 - Stores observed damage, spell summaries and weapon-loadout context after combat, with duplicate-safe replacement of retained session contributions.
 - Preserves 200 recent sessions and folds older retained receipts into historical aggregates. Current weapon reports use a separately resettable report period; character and weapon lifetime histories remain intact.
-- Titan-first reports: hover the panel or minimap launcher for individual weapon-slot headings in saved item rarity colors, per-spell damage and percentage of the selected group's damage, group lifetime and character lifetime. The tooltip is a compact summary without paging: each weapon shows its top three spells, and right click > Weapon results lists every spell in a scrollable menu.
-- Right click opens native menus for weapon results, character lifetime totals, combat-mode filters, recording, minimap visibility, export/import and reversible weapon visibility. Hidden groups keep collecting data; Show all weapons restores them without loss.
+- Equipped weapon summary: hover the Titan plugin or the minimap launcher for the weapons you are wearing right now (main hand, off hand, ranged), in saved item rarity colors, with per-spell damage and percentage of each weapon's damage, weapon lifetime and character lifetime. Unequipped weapons, spells without a weapon, pet and other damage are shown only in the results window. An equipped weapon without recorded fights is listed with a note. The tooltip has no paging: each weapon shows its top three spells, and right click > Equipped weapon results lists every spell in a scrollable menu.
+- Right click opens native menus for equipped weapon results, character lifetime totals, combat-mode filters, recording, minimap visibility (only with Titan Panel), export/import and reversible weapon visibility in the detailed reports. Hidden groups keep collecting data; Show all weapons restores them without loss. Equipped weapons always stay in the summary.
 - The results window opens with a left click on the minimap button or the Titan panel (also /tadps window). It has Overview, Weapons, Spells, Compare, History and Data tabs, scope, category and period drop-downs, a search box, sortable columns and scrollable lists with scroll bars. There is no Previous/Next paging. Compare lets you choose any two weapons.
 - Keeps PvE, PvP, mixed and unknown data separate. This initial adapter cannot prove complete recipient classification, so captured sessions are deliberately unknown. Pure-mode rankings are unavailable until a validated classifier exists.
 - Records a selected method label for the next observed fight. Method dictionaries use immutable versions. Editing/version selection controls remain planned.
@@ -26,14 +26,14 @@ Weapon results associate supported attacks and abilities with their recorded slo
 
 Install `TitanApproxDPS/` in your Forever `Interface/AddOns/` directory and restart the client after initial installation.
 
-- `/tadps`: compact Titan summary, without opening the large window.
+- `/tadps`: compact equipped weapon summary, without opening the large window.
 - `/tadps window`: optional detailed window.
 - `/tadps status`: capability and capture notes.
 - `/tadps pause` and `/tadps resume`: recording control.
 - `/tadps method NAME`: select a newly named method for future fights, outside combat.
 - `/tadps compare`: initial comparison view.
 - `/tadps export` and `/tadps import`: small-snapshot transfer. Exports include character identity.
-- `/tadps minimap`: show/hide launcher.
+- `/tadps minimap`: show/hide the minimap launcher (only while Titan Panel is loaded).
 
 Back up game-managed SavedVariables while WoW is closed before testing a development build. No changes are made to other AddOns or their databases.
 

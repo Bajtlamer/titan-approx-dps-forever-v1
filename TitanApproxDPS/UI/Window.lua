@@ -21,7 +21,7 @@ local function number(v)return v and ns.DamageNumber(v) or 'Unavailable'end
 
 local function setQuery(field,value)
  W.query[field]=value
- if field=='scope' and ns.store then ns.store.saved.settings.mode=value;if ns.Titan then ns.Titan.Refresh()end end
+ if field=='scope' and ns.store then ns.store.saved.settings.mode=value;if ns.Summary then ns.Summary.Refresh()end end
  if field=='tab' then W.query.sortKey=nil;W.query.sortDesc=true;W.query.selected=nil end
  W.Refresh()
 end

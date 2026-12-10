@@ -9,7 +9,7 @@ local function object()
   return function()end
  end})
 end
-CreateFrame=function()return object()end;Minimap=object();UIParent=object();ns.store={saved={settings={angle=220,minimap=true}}};ns.Titan={Show=function()end,Hide=function()end}
+CreateFrame=function()return object()end;Minimap=object();UIParent=object();ns.store={saved={settings={angle=220,minimap=true}}};ns.Summary={Show=function()end,Hide=function()end}
 assert(loadfile('TitanApproxDPS/Minimap.lua'))('x',ns);ns.Minimap.Initialize()
 assert(ns.Minimap.icon and ns.Minimap.icon.width==20,'full-size square icon remains');assert(ns.store.saved.settings.angle~=220,'old default overlaps minimap controls');assert(ns.Minimap.ResetPosition)
 ns.store.saved.settings.angle=20;ns.Minimap.ResetPosition();assert(ns.store.saved.settings.angle==155)

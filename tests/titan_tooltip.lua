@@ -1,5 +1,6 @@
 local ns={}
-for _,f in ipairs({'Namespace','Capabilities','Settings','Style','Storage','SpellRules','WeaponAttribution','Records','Categories','Stats','Reports','Titan'})do assert(loadfile('TitanApproxDPS/'..f..'.lua'))('x',ns)end
+GetInventoryItemID=function(_,slot)if slot==18 then return 20 end end;GetInventoryItemLink=function(_,slot)if slot==18 then return '|cff1eff00|Hitem:20:0|h[Green Bow]|h|r' end end
+for _,f in ipairs({'Namespace','Capabilities','Settings','Style','Storage','SpellRules','WeaponAttribution','Records','Categories','Stats','Reports','Equipment','Summary','Titan'})do assert(loadfile('TitanApproxDPS/'..f..'.lua'))('x',ns)end
 C_Spell={IsRangedAutoAttackSpell=function()return true end}
 local db=ns.Storage.Open({},'p');ns.store=db;db:Character().class='HUNTER'
 local PROFILE='16:empty;17:empty;18:20:0'
@@ -27,14 +28,14 @@ function tip:AddLine(text,r,g,b)newLine(text,nil,r,g,b)end
 function tip:AddDoubleLine(left,right,r,g,b)newLine(left,right,r,g,b)end
 tip.rules={};tip.ruleCount=0
 function tip:CreateTexture()return setmetatable({},{__index=function()return function()end end})end
-ns.Titan.Render(tip)
+ns.Summary.Render(tip)
 local function strip(s)return (s or ''):gsub('|c%x%x%x%x%x%x%x%x',''):gsub('|r','')end
 local function find(text)for _,l in ipairs(lines)do if strip(l.left):find(text,1,true) then return l end end end
 local all={};for _,l in ipairs(lines)do all[#all+1]=strip(l.left)..' '..strip(l.right)end;local text=table.concat(all,'\n')
 
 -- no paging anywhere
 assert(not text:find('Page ',1,true) and not text:find('Wheel',1,true),'paging text remains')
-assert(ns.Titan.page==nil and ns.Titan.BindWheel==nil,'paging state remains')
+assert(ns.Summary.page==nil and ns.Summary.BindWheel==nil,'paging state remains')
 -- every line was given a text level
 for i,l in ipairs(lines)do
  if strip(l.left)~=' ' then assert(l.leftFont,'line '..i..' has no font: '..strip(l.left))end
@@ -54,7 +55,7 @@ assert(heading.left:find('|cff1eff00',1,true),'item quality color from the link 
 -- all spells stay reachable: top three inline, the rest pointed to the menu
 local spellLines=0;for _,l in ipairs(lines)do if strip(l.left):match('^Spell %d$') then spellLines=spellLines+1 end end
 assert(spellLines==3,'inline spells limited to three, got '..spellLines)
-local more=find('2 more spells');assert(more and more.leftFont=='TitanApproxDPSHint' and strip(more.left):find('Weapon results',1,true),'overflow hint')
+local more=find('2 more spells');assert(more and more.leftFont=='TitanApproxDPSHint' and strip(more.left):find('Equipped weapon results',1,true),'overflow hint')
 -- the tooltip contains no emoji or em dashes
 assert(not text:find('\226\128\148'),'em dash')
 -- distinct color per value type
