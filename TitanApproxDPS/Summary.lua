@@ -171,6 +171,7 @@ function T.Menu(owner)
    entry:CreateTitle('Requires a verified player-origin record.')
   end
   if #list==0 then rules:CreateTitle('No class-specific ability rules for this class.')end
+  if class=='ROGUE' then rules:CreateTitle('Instant and Deadly Poison: hand carrying the poison at combat start.')end
   local filters=root:CreateButton('Report scope')
   for _,value in ipairs({'all','pve','pvp','mixed','unknown'})do local mode=value
    filters:CreateRadio(scopeName(mode),function()return ns.store.saved.settings.mode==mode end,function()ns.store.saved.settings.mode=mode;T.Refresh()end)

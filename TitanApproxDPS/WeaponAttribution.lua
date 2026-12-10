@@ -33,7 +33,33 @@ function A.Slots(profile,name,api)
    end
   end
  end
+ -- Temporary enchants recorded at combat start (see Equipment.Snapshot).
+ local te=profile:match('te=([%d%.,]+)')
+ if te then for slot,enchant in te:gmatch('(%d+)%.(%d+)')do local s=slots[tonumber(slot)];if s then s.tempEnchant=tonumber(enchant)end end end
  return slots
+end
+local function pairItem(main,off)
+ return {pair=true,key='pair:16:'..main.variant..':17:'..off.variant,name=main.name..' + '..off.name}
+end
+-- The hand whose poison dealt this damage, from the enchants recorded at combat start.
+-- A hand with a known different poison is ruled out. Without a matching known enchant,
+-- the damage is assigned only when exactly one hand carried any enchant, or both hands
+-- carried the same one (then to the pair). Anything else stays unassigned.
+local function poisonHand(slots,family)
+ local hands={}
+ for _,slot in ipairs({16,17})do local s=slots[slot]
+  if s and s.id and not s.nonweapon and s.tempEnchant then hands[#hands+1]=s end
+ end
+ local matched={}
+ for _,s in ipairs(hands)do if ns.SpellRules.EnchantFamily(s.tempEnchant)==family then matched[#matched+1]=s end end
+ if #matched==1 then return matched[1] end
+ if #matched==2 then return pairItem(slots[16],slots[17])end
+ if #hands==1 then
+  local known=ns.SpellRules.EnchantFamily(hands[1].tempEnchant)
+  if not known then return hands[1] end
+ elseif #hands==2 and hands[1].tempEnchant>0 and hands[1].tempEnchant==hands[2].tempEnchant and not ns.SpellRules.EnchantFamily(hands[1].tempEnchant)then
+  return pairItem(slots[16],slots[17])
+ end
 end
 local function autoKind(id,api)
  if id==6603 then return 'melee' end
@@ -56,6 +82,12 @@ function A.Split(row,character,api)
    if item and item.id and not item.nonweapon then return item end
    return nil,'missing_weapon'
   end
+  local poison=origin=='player' and character.class=='ROGUE' and ns.SpellRules.PoisonFamily and ns.SpellRules.PoisonFamily(id)
+  if poison then
+   local item=poisonHand(slots,poison)
+   if item then return item end
+   return nil,'unclassified'
+  end
   local kind=autoKind(id,api)
   if kind=='ranged' then
    local ranged=slots[18]
@@ -71,7 +103,7 @@ function A.Split(row,character,api)
     if off.empty or off.nonweapon then return main end
     -- Dual wield: native totals do not say which hand swung, so the swings belong to
     -- the weapon pair as a whole. Neither hand is credited on its own.
-    if off.id and off.weapon==true then return {pair=true,key='pair:16:'..main.variant..':17:'..off.variant,name=main.name..' + '..off.name} end
+    if off.id and off.weapon==true then return pairItem(main,off)end
    end
    return nil,'ambiguous_melee'
   end

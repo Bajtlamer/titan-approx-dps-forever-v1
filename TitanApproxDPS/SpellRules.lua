@@ -45,6 +45,26 @@ for class,list in pairs(R.classes)do
  for _,rule in ipairs(list)do for _,id in ipairs(rule.ids)do assert(not index[class][id],'Duplicate spell rule');index[class][id]=rule end end
 end
 function R.Lookup(class,id)return index[class] and index[class][id]end
+-- Rogue poison damage. Both the Forever simulator IDs (sim/rogue/poisons.go) and the
+-- classic damage spell IDs are listed: every ID is a poison of that family, so the
+-- set is safe whichever one the native meter reports.
+R.poisons={
+ instant={8679,8686,8688,11338,11339,11340,8680,8685,8689,11335,11336,11337},
+ deadly={2823,2824,11355,11356,25347,2818,2819,11353,11354,25349},
+}
+-- Temporary weapon enchant IDs (GetWeaponEnchantInfo) of each poison. Families other
+-- than instant and deadly deal no damage; knowing them rules a hand out. An enchant ID
+-- missing here is kept as raw evidence and treated as unknown.
+R.poisonEnchants={
+ instant={323,324,325,623,624,625},deadly={7,8,626,627,2630},
+ crippling={22,603},mindnumbing={35,23,643},wound={703,704,705,706},
+}
+R.poisonLabels={instant='Instant Poison',deadly='Deadly Poison',crippling='Crippling Poison',mindnumbing='Mind-numbing Poison',wound='Wound Poison'}
+local poisonIndex,enchantIndex={},{}
+for family,ids in pairs(R.poisons)do for _,id in ipairs(ids)do poisonIndex[id]=family end end
+for family,ids in pairs(R.poisonEnchants)do for _,id in ipairs(ids)do enchantIndex[id]=family end end
+function R.PoisonFamily(id)return poisonIndex[id]end
+function R.EnchantFamily(id)return enchantIndex[id]end
 function R.List(class)return R.classes[class] or {}end
 function R.TargetLabel(rule)
  return rule.slot and ({[16]='Main hand',[17]='Off hand',[18]='Ranged'})[rule.slot] or ({spell='No specific weapon',form='Form ability',shield='Shield ability'})[rule.kind]

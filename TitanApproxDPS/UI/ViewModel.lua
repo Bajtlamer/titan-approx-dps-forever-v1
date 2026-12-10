@@ -279,6 +279,24 @@ local function buildHistory(store,query)
  return result
 end
 
+-- Raw temporary weapon enchants (poisons) recorded at the start of the latest fight.
+function VM.LatestEnchants(c)
+ for i=#c.history,1,-1 do
+  local r=c.receipts[c.history[i]]
+  if r and type(r.profile)=='string' and r.profile:find(';',1,true) then
+   local te=r.profile:match('te=([%d%.,]+)')
+   if not te then return 'None on either hand at the start of the latest fight.' end
+   local out={}
+   for slot,id in te:gmatch('(%d+)%.(%d+)')do
+    local family=ns.SpellRules.EnchantFamily(tonumber(id))
+    out[#out+1]=({['16']='Main hand',['17']='Off hand'})[slot]..' '..(id=='0' and 'unreadable ID' or ('ID '..id))..' ('..(family and ns.SpellRules.poisonLabels[family] or 'not a known poison')..')'
+   end
+   return table.concat(out,', ')
+  end
+ end
+ return 'No fight with recorded equipment yet.'
+end
+
 local function buildData(store,query,env)
  env=env or {}
  local c=store:Character()
@@ -299,6 +317,8 @@ local function buildData(store,query,env)
   {'Fights with a build snapshot',withBuild..' of '..#c.history..' stored fights',withBuild>0 and 'label' or 'unavailable'},
   {'Calibrated item estimates','Need 20 fights with a build snapshot for the equipped weapon. Spell estimates also need spell power to vary across those fights.','hint'},
   {'Latest build snapshot',latest and describeBuild(latest) or 'None yet: stats are read when a fight starts.',latest and 'label' or 'unavailable'},
+  {'Weapon enchants at latest fight start',VM.LatestEnchants(c),'label'},
+  {'Poison attribution','Poison damage goes to the hand that carried that poison at combat start, or to Both hands when both carried it. Otherwise it stays with your spells.','hint'},
   {'Critical hits, single hit maxima, misses','Unavailable: the native damage meter provides fight summaries only.','unavailable'},
   {'PvE / PvP classification','Not verified until complete recipient evidence is available.','unavailable'},
   {'Maximum meaning','Best values are the best total, best DPS and best spell in one fight, not a single hit.','hint'},

@@ -15,7 +15,7 @@ Candidate 0.1.5-alpha covers all nine Forever classes through 33 exact-ID abilit
 
 ## Coverage limitations
 
-Warrior and Rogue families list only the rank IDs exposed by the inspected implementations; lower ranks and new overrides not listed remain unresolved. In particular, this is not complete low-level Warrior/Rogue spell coverage. Druid Claw currently lists only 9850. Hunter Multi-Shot uses the single Forever rank 2643, not an old expansion rank list. Improved Slam overrides, seals/poisons/imbues with uncertain hand attribution, and additional unlisted abilities are not guessed. A per-class live test should check each newly observed ID before extending this inventory.
+Warrior and Rogue families list only the rank IDs exposed by the inspected implementations; lower ranks and new overrides not listed remain unresolved. In particular, this is not complete low-level Warrior/Rogue spell coverage. Druid Claw currently lists only 9850. Hunter Multi-Shot uses the single Forever rank 2643, not an old expansion rank list. Improved Slam overrides, seals/imbues with uncertain hand attribution, and additional unlisted abilities are not guessed. A per-class live test should check each newly observed ID before extending this inventory.
 
 Inspect the native Ability rules submenu for the current character's supported families and IDs. Recent test fights shows observed IDs and actor origins for finding gaps.
 
@@ -70,3 +70,14 @@ Inspect the native Ability rules submenu for the current character's supported f
 - **Overpower**: Main hand. IDs: 11585. [Implementation reference](https://github.com/gunba/wow-forever-sim/blob/forever/sim/warrior/overpower.go).
 - **Slam**: Main hand. IDs: 11605. [Implementation reference](https://github.com/gunba/wow-forever-sim/blob/forever/sim/warrior/slam.go).
 - **Shield Slam**: Shield ability. IDs: 23925. [Implementation reference](https://github.com/gunba/wow-forever-sim/blob/forever/sim/warrior/shield_slam.go).
+
+## Rogue poisons (0.1.24)
+
+The equipment snapshot taken at combat start records the temporary weapon enchant of each hand from `GetWeaponEnchantInfo` as `te=16.<enchantID>,17.<enchantID>` in the profile (0 when the ID is unreadable). Instant and Deadly Poison damage with player-origin evidence is assigned as follows:
+
+- A hand whose enchant is that poison (known enchant ID) gets the damage; when both hands carry it, the Both hands pair gets it.
+- A hand with a known different poison is ruled out.
+- Without a known matching enchant, the damage goes to the only enchanted hand, or to the pair when both hands carry the same unknown enchant ID.
+- Anything else, including fights recorded before 0.1.24, stays in Your spells: weapon not identified.
+
+Damage spell IDs: Forever simulator `sim/rogue/poisons.go` (Instant 8679, 8688, 11338, 11340; Deadly 2823, 2824, 11355, 11356, 25347) plus the classic damage spell IDs and intermediate ranks (Instant 8680, 8685, 8686, 8689, 11335, 11336, 11337, 11339; Deadly 2818, 2819, 11353, 11354, 25349). Enchant IDs are the classic temporary enchant IDs (Instant 323, 324, 325, 623, 624, 625; Deadly 7, 8, 626, 627, 2630; Crippling 22, 603; Mind-numbing 35, 23, 643; Wound 703 to 706) and need live confirmation on Forever: the Data tab shows the raw enchant IDs of the latest fight. Because raw IDs are stored, a corrected list applies to recorded fights retroactively.
