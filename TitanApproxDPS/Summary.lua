@@ -101,7 +101,7 @@ function T.Render(tip)
    local bestDps=g.records.fightDPS and string.format('%.1f',g.records.fightDPS.value) or 'Unavailable'
    row(tip,'Best fight / Best DPS (protected)',pair(bestFight,colors.record,bestDps,colors.record))
   end
-  row(tip,g.slot and 'Weapon lifetime' or 'Lifetime damage in this category',metric(number(g.lifetimeDamage),colors.lifetime))
+  row(tip,isPair and 'Weapon pair lifetime' or g.slot and 'Weapon lifetime' or 'Lifetime damage in this category',metric(number(g.lifetimeDamage),colors.lifetime))
   if g.lifetimeDamage~=g.damage then row(tip,'Report period damage',metric(number(g.damage),colors.damage))end
   row(tip,'Auto-attacks / abilities',pair(number(g.autoDamage),colors.damage,number(g.abilityDamage),colors.ability))
   if g.slot==16 and pairShown and g.autoDamage==0 then hint(tip,'Dual-wield swings are listed under Both hands.')end

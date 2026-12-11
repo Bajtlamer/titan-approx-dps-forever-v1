@@ -109,6 +109,7 @@ assert(dw[1].slot==16 and dw[1].autoDamage==0 and dw[1].abilityDamage==200,'main
 assert(dw[2].slot==17 and dw[2].empty,'off hand is never credited on its own')
 lines={};ns.Summary.Render(tip);text=table.concat(lines,'\n')
 assert(text:find('Both hands: '..AXE..' + '..DAGGER,1,true),'pair heading shown')
+assert(text:gsub('|c%x%x%x%x%x%x%x%x',''):gsub('|r',''):find('Weapon pair lifetime 300',1,true) and not text:find('Lifetime damage in this category',1,true),'pair lifetime label')
 assert(text:find('see Both hands below',1,true) and text:find('listed under Both hands',1,true),'hand rows point to the pair')
 rogue:Character().records=nil;rogue:Character().recordsBackfilled=1;rogue:BackfillRecords()
 assert(rogue:Character().records.weapons['pair:16:30:0:17:31:0'].fightDamage.value==300 and rogue:Character().recordsBackfilled==2,'records backfilled for the pair')
